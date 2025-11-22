@@ -46,9 +46,10 @@ class UploadCsv(APIView):
             'total_count': len(df),
             'avg_flowrate':df['Flowrate'].mean(),
             'avg_pressure':df['Pressure'].mean(),
-            'avg_temperature':df['Temperature'].mean()
+            'avg_temperature':df['Temperature'].mean(),
+            'type_distribution': df['Type'].value_counts().to_dict()
             
-        }   
+        }       
         UploadHistory.objects.create(**stats)
         if UploadHistory.objects.count() > 5:
             oldest = UploadHistory.objects.order_by('upload_date').first()

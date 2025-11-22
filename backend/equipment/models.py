@@ -18,6 +18,7 @@ class UploadHistory(models.Model):
     avg_flowrate = models.FloatField()
     avg_pressure = models.FloatField()
     avg_temperature = models.FloatField()
+    type_distribution = models.JSONField()
 
     class Meta:
         ordering = ['-upload_date']
