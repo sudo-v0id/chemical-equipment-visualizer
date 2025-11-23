@@ -1,0 +1,41 @@
+.visualization-section {
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.charts-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.chart-box {
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  background: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-box h3 {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chart-box canvas {
+  max-height: 300px;
+}
+
+@media (max-width: 1000px) {
+  .charts-container {
+    grid-template-columns: 1fr;
+  }
+}

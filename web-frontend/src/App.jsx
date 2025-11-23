@@ -5,7 +5,7 @@ import DataTable from './components/DataTable'
 import UploadHistory from './components/UploadHistory'
 import DataVisualization from './components/DataVisualization'
 import { API_BASE_URL } from './config'
-import './App.css'
+import './styles/App.css'
 
 function App() {
   const [token, setToken] = useState(sessionStorage.getItem('token'))

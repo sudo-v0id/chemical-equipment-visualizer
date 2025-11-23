@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from 'axios'
 import StatsCard from "./StatsCard";
 import { API_BASE_URL } from '../config'
+import '../styles/Upload.css'
 
 function UploadCsv({ onUploadSuccess }) {
 

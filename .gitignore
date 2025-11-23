@@ -22,5 +22,14 @@ dist/
 
 # macOS
 .DS_Store
-.DS_Store
 
+# PyQt5 cache
+*.qmlc
+*.jsc
+
+# Backup files
+*.bak
+*.backup
+*_old.*
+*.tmp
+*.temp

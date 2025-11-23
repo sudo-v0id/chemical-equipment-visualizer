@@ -1,0 +1,111 @@
+.history-section {
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.history-list {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.history-card {
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  background: white;
+  transition: all var(--transition-fast);
+}
+
+.history-card:hover {
+  border-color: var(--color-text-secondary);
+  transform: translateY(-1px);
+}
+
+.history-card h3 {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.history-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.history-info p {
+  margin: 0;
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.history-info strong {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
+}
+
+.history-info p {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-dist {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.type-dist > strong {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.type-dist ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+
+.type-dist li {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background var(--transition-fast);
+}
+
+.type-dist li:hover {
+  background: white;
+}
+
+.type-dist li span:first-child {
+  font-weight: 500;
+}
+
+.type-dist li span:last-child {
+  font-weight: 600;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { API_BASE_URL } from '../config'
+import '../styles/Login.css'
 
 function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState('')

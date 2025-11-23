@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { API_BASE_URL } from '../config'
+import '../styles/Table.css'
 
 function DataTable() {
   const [data, setData] = useState([]);
