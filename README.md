@@ -19,10 +19,12 @@ A hybrid web and desktop application for visualizing chemical equipment data wit
 
 ## Features
 
-- CSV file upload and data visualization
-- Interactive charts (Chart.js / Matplotlib)
-- Statistical analysis and PDF reports
-- Upload history and user authentication
+- CSV file upload (Web & Desktop)
+- Data summary API with total count, averages, and equipment type distribution
+- Interactive visualizations with Chart.js (Web) and Matplotlib (Desktop)
+- Upload history management (stores last 5 uploads)
+- PDF report generation
+- User authentication
 
 ## Setup
 
