@@ -1,9 +1,63 @@
 import sys
 from PyQt5.QtWidgets import *
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QDateTime
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 import api
+
+class LoginDialog(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Login")
+        self.setFixedSize(300, 150)
+        
+        layout = QVBoxLayout()
+        
+        self.username_input = QLineEdit()
+        self.username_input.setPlaceholderText("Username")
+        layout.addWidget(QLabel("Username:"))
+        layout.addWidget(self.username_input)
+        
+        self.password_input = QLineEdit()
+        self.password_input.setPlaceholderText("Password")
+        self.password_input.setEchoMode(QLineEdit.Password)
+        layout.addWidget(QLabel("Password:"))
+        layout.addWidget(self.password_input)
+        
+        self.error_label = QLabel("")
+        self.error_label.setStyleSheet("color: red;")
+        layout.addWidget(self.error_label)
+        
+        self.login_btn = QPushButton("Login")
+        self.login_btn.clicked.connect(self.handle_login)
+        layout.addWidget(self.login_btn)
+        
+        self.setLayout(layout)
+    
+    def handle_login(self):
+        username = self.username_input.text()
+        password = self.password_input.text()
+        
+        if not username or not password:
+            self.error_label.setText("Please enter username and password")
+            return
+        
+        try:
+            self.login_btn.setEnabled(False)
+            self.login_btn.setText("Logging in...")
+            
+            token = api.login(username, password)
+            
+            if token:
+                self.accept()
+            else:
+                self.error_label.setText("Login failed")
+                self.login_btn.setEnabled(True)
+                self.login_btn.setText("Login")
+        except Exception as e:
+            self.error_label.setText(str(e))
+            self.login_btn.setEnabled(True)
+            self.login_btn.setText("Login")
 
 class EquipmentVisualizerApp(QMainWindow):
     def __init__(self):
@@ -14,6 +68,15 @@ class EquipmentVisualizerApp(QMainWindow):
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
+        
+        # Add download button at top (initially hidden)
+        header_layout = QHBoxLayout()
+        self.download_btn = QPushButton("Download PDF Report")
+        self.download_btn.clicked.connect(self.download_report)
+        self.download_btn.setVisible(False)  # Hidden until CSV upload
+        header_layout.addWidget(self.download_btn)
+        header_layout.addStretch()
+        main_layout.addLayout(header_layout)
         
         self.tabs = QTabWidget()
         main_layout.addWidget(self.tabs)
@@ -149,6 +212,9 @@ Equipment Type Distribution:
             
             self.stats_display.setText(stats_text)
             
+            # Show download button after successful upload
+            self.download_btn.setVisible(True)
+            
             # Refresh everything
             self.load_equipment_data()
             self.update_visualizations()
@@ -267,12 +333,40 @@ Equipment Type Distribution:
             
         except Exception as e:
             QMessageBox.critical(self, "History Load Error", str(e))
+    
+    def download_report(self):
+        try:
+            file_path, _ = QFileDialog.getSaveFileName(
+                self, "Save PDF Report", f"equipment_report_{QDateTime.currentDateTime().toString('yyyyMMdd_HHmmss')}.pdf", 
+                "PDF Files (*.pdf)"
+            )
+            
+            if not file_path:
+                return
+            
+            pdf_data = api.download_report()
+            
+            with open(file_path, 'wb') as f:
+                f.write(pdf_data)
+            
+            QMessageBox.information(self, "Success", "Report downloaded successfully!")
+            
+        except Exception as e:
+            QMessageBox.critical(self, "Download Error", str(e))
 
 def main():
     app = QApplication(sys.argv)
-    window = EquipmentVisualizerApp()
-    window.show()
-    sys.exit(app.exec_())
+    
+    # Show login dialog first
+    login = LoginDialog()
+    if login.exec_() == QDialog.Accepted:
+        # Login successful, show main window
+        window = EquipmentVisualizerApp()
+        window.show()
+        sys.exit(app.exec_())
+    else:
+        # Login cancelled or failed
+        sys.exit()
 
 if __name__ == "__main__":
     main()

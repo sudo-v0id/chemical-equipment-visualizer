@@ -14,6 +14,7 @@ staticfiles/
 # Node
 node_modules/
 build/
+dist/
 
 # IDE
 .vscode/
@@ -21,5 +22,5 @@ build/
 
 # macOS
 .DS_Store
-backend/.DS_Store
+.DS_Store
 

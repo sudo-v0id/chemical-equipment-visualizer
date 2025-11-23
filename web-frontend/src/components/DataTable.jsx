@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import { API_BASE_URL } from '../config'
 
 function DataTable() {
   const [data, setData] = useState([]);
@@ -11,28 +12,33 @@ function DataTable() {
     setError("");
 
     try {
-      const response = await axios.get("http://localhost:8000/api/data/");
+      const token = sessionStorage.getItem('token')
+      const response = await axios.get(`${API_BASE_URL}/data/`, {
+        headers: {
+          'Authorization': `Token ${token}`
+        }
+      });
       setData(response.data);
-      console.log("Fetched Data", response.data);
     } catch (er) {
-      setError("Fetching failed " + er.message);
-      console.log("error", er);
+      setError("Failed to load data");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div>
-      <button onClick={fetchData} disabled={loading}>
-        {loading ? "loading..." : "Fetch Data"}
+    <div className="data-table-section">
+      <h2>Equipment Data</h2>
+      
+      <button onClick={fetchData} disabled={loading} className="fetch-btn">
+        {loading ? "Loading..." : "Load Data"}
       </button>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      
+      {error && <p className="error-msg">{error}</p>}
 
       {data.length > 0 && (
-        <div>
-          <h2>Data Table</h2>
-          <table border="1">
+        <div className="table-wrapper">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Equipment Name</th>

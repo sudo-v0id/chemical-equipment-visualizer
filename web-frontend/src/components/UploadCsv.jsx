@@ -1,8 +1,9 @@
 import { useState } from "react";   
 import axios from 'axios'
 import StatsCard from "./StatsCard";
+import { API_BASE_URL } from '../config'
 
-function UploadCsv(){
+function UploadCsv({ onUploadSuccess }) {
 
     const [file,setFile] = useState(null)
     const [loading,setLoading] = useState(false)
@@ -10,14 +11,12 @@ function UploadCsv(){
     const [stats,setStats] = useState(null)
 
     const handleFileChange = (e)=>{
-        const selectedFile = e.target.files[0];
-        setFile(selectedFile);
-        console.log("file selected", selectedFile?.name);
+        setFile(e.target.files[0]);
     };
 
     const handleUpload = async ()=>{
-        if(!file){
-            setMessage('Please select a file ');
+        if (!file) {
+            setMessage('Please select a file');
             return;
         }
 
@@ -27,61 +26,83 @@ function UploadCsv(){
         const formData = new FormData();
         formData.append('file',file);
 
-
         try {
-            const response = await axios.post('http://localhost:8000/api/upload/',formData);
+            const token = sessionStorage.getItem('token')
+            const response = await axios.post(`${API_BASE_URL}/upload/`, formData, {
+                headers: {
+                    'Authorization': `Token ${token}`
+                }
+            });
+            
             setStats(response.data.stats);
-            console.log('stats recieved');
-            console.log(stats)
-            setMessage('Upload Successful',response.data.message);
-            console.log('server response',response.data);
+            setMessage('Upload successful!');
             
-            // Dispatch custom event to notify other components
+            if (onUploadSuccess) {
+                onUploadSuccess();
+            }
+            
             window.dispatchEvent(new Event('csvUploaded'));
-            
-        }catch(error){
-            setMessage('Upload Error',response.message);
-            console.log('upload error',error);
-        }finally{
+        } catch (error) {
+            setMessage('Upload failed. Please try again.');
+        } finally {
             setLoading(false);
         }
     };
 
+    return (
+        <div className="upload-section">
+            <h2>Upload CSV File</h2>
+            
+            <div className="upload-controls">
+                <input 
+                    type="file" 
+                    onChange={handleFileChange} 
+                    accept=".csv"
+                    className="file-input"
+                />
+                <button 
+                    onClick={handleUpload} 
+                    disabled={loading}
+                    className="upload-btn"
+                >
+                    {loading ? 'Uploading...' : 'Upload'}
+                </button>
+            </div>
 
-    return(
-    <div>
-    <h2>Upload CSV</h2>
-    <input type="file" onChange={handleFileChange} accept=".csv" />
-    <button onClick={handleUpload} disabled={loading}>{loading? 'Uploading...':'Upload'}</button>
-    {file && <p>Selected: {file.name}</p>}
-    {message && <p style={{color:message.includes('failed')? 'red' : 'green'}}>
-        {message}
-        </p>}
-                {stats && (
-                <div>
+            {file && <p className="file-name">Selected: {file.name}</p>}
+            
+            {message && (
+                <p className={message.includes('failed') ? 'error-msg' : 'success-msg'}>
+                    {message}
+                </p>
+            )}
+
+            {stats && (
+                <div className="upload-summary">
                     <h3>Upload Summary</h3>
                     
-                    <div className="stats-cards">
+                    <div className="stats-grid">
                         <StatsCard label="Total Equipment" value={stats.total_count} />
                         <StatsCard label="Avg Flowrate" value={stats.avg_flowrate.toFixed(2)} />
                         <StatsCard label="Avg Pressure" value={stats.avg_pressure.toFixed(2)} />
                         <StatsCard label="Avg Temperature" value={stats.avg_temperature.toFixed(2)} />
                     </div>
                     
-                    <div>
-                        <h4>Equipment Type Distribution</h4>
-                        <ul style={{ listStyle: 'none', padding: 0 }}>
+                    <div className="type-distribution">
+                        <h4>Equipment Types</h4>
+                        <ul>
                             {Object.entries(stats.type_distribution).map(([type, count]) => (
-                                <li key={type}>{type}: {count}</li>
+                                <li key={type}>
+                                    <span className="type-name">{type}</span>
+                                    <span className="type-count">{count}</span>
+                                </li>
                             ))}
                         </ul>
                     </div>
                 </div>
             )}
-
-
-    </div>
-    );
-
+        </div>
+    )
 }
+
 export default UploadCsv;

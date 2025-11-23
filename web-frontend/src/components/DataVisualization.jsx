@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config'
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -52,12 +53,15 @@ function DataVisualization() {
         setError('');
 
         try {
-            const response = await axios.get('http://localhost:8000/api/data/');
+            const token = sessionStorage.getItem('token')
+            const response = await axios.get(`${API_BASE_URL}/data/`, {
+                headers: {
+                    'Authorization': `Token ${token}`
+                }
+            });
             setData(response.data);
-            console.log('Fetched equipment data:', response.data.length, 'items');
         } catch (err) {
             setError('Could not load data');
-            console.error('Error fetching data:', err);
         } finally {
             setLoading(false);
         }
@@ -142,36 +146,36 @@ function DataVisualization() {
 
     if (!showCharts) {
         return (
-            <div>
+            <div className="visualization-section">
                 <h2>Data Visualizations</h2>
-                <p>Upload a CSV file to see visualizations</p>
+                <p className="placeholder-text">Upload a CSV file to see visualizations</p>
             </div>
         );
     }
 
-    if (loading) return <div>Loading visualizations...</div>;
+    if (loading) return <div className="loading">Loading visualizations...</div>;
     
-    if (error) return <div>Error: {error}</div>;
+    if (error) return <div className="error-msg">{error}</div>;
     
-    if (!data || data.length === 0) return <div>No data available</div>;
+    if (!data || data.length === 0) return <div className="no-data">No data available</div>;
 
     return (
-        <div>
+        <div className="visualization-section">
             <h2>Data Visualizations</h2>
             
-            <div>
-                <div>
+            <div className="charts-container">
+                <div className="chart-box">
                     <h3>Equipment Type Distribution</h3>
                     <Pie data={calculateTypeDistribution()} options={commonOptions} />
                 </div>
 
-                <div>
-                    <h3>Average Metrics by Equipment Type</h3>
+                <div className="chart-box">
+                    <h3>Average Metrics by Type</h3>
                     <Bar data={calculateAverageMetrics()} options={commonOptions} />
                 </div>
             </div>
 
-            <button onClick={fetchEquipmentData}>
+            <button onClick={fetchEquipmentData} className="refresh-btn">
                 Refresh Data
             </button>
         </div>
