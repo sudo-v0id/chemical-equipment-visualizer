@@ -140,8 +140,3 @@ Pump C,Pump,100.0,5.0,40.0
 - `Temperature` (numeric)
 
 ---
-
-## Submission
-
-This project was created as a submission for the **Hybrid Web + Desktop Application** internship screening task. It demonstrates full-stack development across web and desktop platforms with a shared backend API, focusing on data visualization, user authentication, and clean architecture.
-
